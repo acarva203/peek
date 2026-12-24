@@ -4,7 +4,7 @@ BeReal but for your laptop shenanigans?
 
 Once a day, Peek gives you two minutes to capture a window and a selfie together. Review the pair, add a caption, and save it to a private calendar on your Mac. Late Peeks are welcome.
 
-**[Download the Mac beta](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.1/Peek-macOS-universal.zip)** · [Release notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.1) · [Privacy](PRIVACY.md)
+**[Download the Mac beta](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.2/Peek-macOS-universal.zip)** · [Release notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.2) · [Privacy](PRIVACY.md)
 
 For Mac laptops running macOS 13 or later, on Apple silicon or Intel. Windows support is planned.
 

@@ -194,6 +194,8 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let height:CGFloat=live ? 156:180
         let frame=NSRect(x:screen.visibleFrame.maxX-396,y:screen.visibleFrame.maxY-height-14,width:380,height:height)
         let win=NSPanel(contentRect:frame,styleMask:[.nonactivatingPanel,.borderless],backing:.buffered,defer:false)
+        // The panel background stays light, so its native buttons need dark labels in either system appearance.
+        win.appearance = NSAppearance(named: .aqua)
         win.level = .floating;win.hidesOnDeactivate=false;win.isOpaque=false;win.backgroundColor = .clear;win.hasShadow=true
         win.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary,.transient]
         let v=NSView(frame:NSRect(origin:.zero,size:frame.size));v.wantsLayer=true
