@@ -1,0 +1,31 @@
+# Generated files
+/node_modules/
+/build/
+/dist/
+*.tsbuildinfo
+*.log
+*.app/
+*.zip
+.DS_Store
+xcuserdata/
+DerivedData/
+.swiftpm/
+.build/
+
+# Local-only material
+.env*
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+*.xcuserstate
+Memories/
+Preview backup/
+.saving-*/
+face.jpg
+screen.jpg
+entry.json

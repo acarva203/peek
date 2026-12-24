@@ -1,0 +1,26 @@
+{
+  "name": "peek-desktop",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:web": "npm run typecheck && node scripts/web.mjs",
+    "test": "npm run build:web && bash scripts/mac.sh test",
+    "build": "npm run build:web && bash scripts/mac.sh package"
+  },
+  "dependencies": {
+    "lucide-react": "1.31.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.0",
+    "typescript": "5.9.3"
+  }
+}

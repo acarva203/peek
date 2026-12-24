@@ -1,0 +1,76 @@
+name: Mac beta
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*-beta.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test and sign the universal app
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Confirm the beta tag and include its release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          cp "docs/v$version.md" dist/notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-beta
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  intel:
+    name: Check the same ZIP on Intel
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mac-beta
+      - name: Verify download and run scheduler tests
+        run: |
+          shasum -a 256 -c Peek-macOS-universal.zip.sha256
+          ditto -x -k Peek-macOS-universal.zip extracted
+          codesign --verify --all-architectures --deep --strict extracted/Peek.app
+          arch -x86_64 extracted/Peek.app/Contents/MacOS/Peek --self-test
+
+  publish:
+    name: Publish tested beta
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, intel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mac-beta
+      - name: Create a GitHub prerelease from the verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c Peek-macOS-universal.zip.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --prerelease --latest=false --title "Peek ${GITHUB_REF_NAME#v} for macOS" \
+            --notes-file notes.md Peek-macOS-universal.zip Peek-macOS-universal.zip.sha256
