@@ -32,6 +32,15 @@ shasum -a 256 -c Peek-macOS-universal.zip.sha256
 
 Keep the menu bar app running for reminders. You can close the browser tab. On first launch you may get an immediate prompt. Subsequent days have a surprise time between 9 a.m. and 8:30 p.m. local time. If you are away, the timer waits for an open, awake, unlocked laptop in use. Automatic prompts require detectable lid or built-in display state. You can always start manually. Choose **Open at Login** in the menu to start Peek when you sign in.
 
+## Next steps
+
+I want to build **Peek Wrapped** with an opt-in computer vision model that runs sentiment analysis on your laptop. It would use facial expressions in your saved selfies to suggest mood labels. A smile is only a clue, so you could confirm, change, or skip each suggestion.
+
+- **Seasonal Wrapped** would let you revisit moments like your biggest smile of the season and see what was on your screen that day.
+- **Yearly Wrapped** would show how the moods you confirmed varied across seasons, alongside your favorite Peeks from each one.
+
+Your photos, mood labels, and recaps would stay on your device.
+
 ## Data and removal
 
 The menu bar’s **Show Archive in Finder** opens `~/Library/Application Support/Peek/Memories/`. Your photos stay on the Mac. Peek works offline without an account. Read [what gets saved](PRIVACY.md) before capturing sensitive windows.
