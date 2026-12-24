@@ -1,3 +1,4 @@
+import {platform} from './platform'
 import type {Post} from './model'
 function encode(value: Blob){
   return new Promise<string>((resolve,reject)=>{
@@ -9,7 +10,7 @@ function encode(value: Blob){
 }
 export async function request<T=Post>(query='',data?:FormData|Record<string,unknown>){
   const secret=sessionStorage.getItem('peek.session')
-  if(!secret)throw Error('Open Peek from the laptop icon in your Mac menu bar.')
+  if(!secret)throw Error('Open Peek from the laptop icon in your '+platform.menu+'.')
   let body:string|undefined
   if(data instanceof FormData){
     const fields:Record<string,string>={action:'create'}
@@ -19,7 +20,7 @@ export async function request<T=Post>(query='',data?:FormData|Record<string,unkn
   let res:Response
   try{
     res=await fetch(query==='/prompt'?'/api/prompt':'/api/peeks',{cache:'no-store',method:body?'POST':'GET',headers:{'X-Peek':secret,'Content-Type':'application/json'},body})
-  }catch{throw Error('Peek is offline. Reopen Peek.app on your Mac, then try again.')}
+  }catch{throw Error('Peek is offline. '+platform.offline)}
   const value=await res.json() as T & {error?:string}
   if(!res.ok)throw Error(value.error||'Couldn’t load your memories. Please try again.')
   return value

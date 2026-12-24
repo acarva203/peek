@@ -1,4 +1,5 @@
 'use client'
+import {platform} from './platform'
 import {useEffect,useState,useCallback,useMemo,useRef} from 'react'
 import {Camera,Bell,Images,Sun,Clock3,Settings2,HelpCircle,Check,ChevronLeft,ChevronRight,CalendarDays,ArrowLeftRight,Grid2X2,Rows2,LockKeyhole,Star,Download,Trash2,PenLine,Timer,Maximize2,Monitor,MonitorSmartphone,ChevronDown,SlidersHorizontal,X,CloudSun,AlertCircle,Heart,Info,Laptop,Calendar,CheckCircle2} from 'lucide-react'
 import {type Post,windowEnd,timeText,localDay,lateness} from './model'
@@ -135,7 +136,7 @@ export default function Peek(){
   function setView(single:boolean){setSingle(single);localStorage.setItem('peek.view',single?'single':'grid')}
   function exampleToggle(){setHideDemo(!hideDemo);localStorage.setItem('peek.hideDemo',String(!hideDemo))}
   function close(){setPanel(null);setActive(null)}
-  function savedPost(post:Post){setPosts(list=>[post,...list.filter(p=>p.id!==post.id)]);close();showToast('Saved privately on this Mac.')}
+  function savedPost(post:Post){setPosts(list=>[post,...list.filter(p=>p.id!==post.id)]);close();showToast('Saved privately on this '+platform.computer+'.')}
   function updated(post:Post){setPosts(list=>list.map(p=>p.id===post.id?post:p));setActive(post)}
   function remove(post:Post){setPosts(list=>list.filter(p=>p.id!==post.id));close();showToast('Peek deleted.')}
   return <>
@@ -157,7 +158,7 @@ export default function Peek(){
           <div className="titleRow">
             <h1>{saved?'Peek saved!':!ring?'Today’s Peek':live?'Time to Peek!':'Still time to Peek'}</h1>
           </div>
-          <p>{saved?'Your screen and selfie are saved on this Mac.':!ring?'You’ll get a surprise while your Mac is open.':live?'Your screen and a selfie, in one shot.':'The two minutes are up. Late Peeks are welcome.'}</p>
+          <p>{saved?'Your screen and selfie are saved on this '+platform.computer+'.':!ring?'You’ll get a surprise while your '+platform.computer+' is open.':live?'Your screen and a selfie, in one shot.':'The two minutes are up. Late Peeks are welcome.'}</p>
           <div className="leadActions">
             <button className="primary take" onClick={start} disabled={!loaded||!!error}>{saved?<Images/>:<Camera/>}{saved?'View your Peek':!ring?'Start early':live?'Take a Peek':'Take a late Peek'}</button>
             {live&&!saved&&<span className="clock" role="timer" aria-label={'Time remaining '+timeText(left)}><Timer/>{timeText(left)}</span>}
@@ -166,7 +167,7 @@ export default function Peek(){
         </div>
         <button className="heroHelp iconButton" onClick={()=>setPanel('help')} title="How Peek works" aria-label="How Peek works"><HelpCircle/></button>
       </section>
-    </>:<div className="archiveHead"><div><h1>Memories</h1><p><LockKeyhole size={16}/> Stored on this Mac.</p></div>
+    </>:<div className="archiveHead"><div><h1>Memories</h1><p><LockKeyhole size={16}/> Stored on this {platform.computer}.</p></div>
       {loaded&&!saved&&<button className="primary" onClick={start} disabled={!!error}><Camera/>Take a Peek</button>}</div>}
     {error&&<div role="alert" className="notice"><AlertCircle/>{error}<button className="textButton" onClick={refresh}>Retry</button></div>}
     {loaded&&!error?<section className={'gallery '+(page==='memories'?'archive':'')}>
@@ -200,7 +201,7 @@ export default function Peek(){
         </article>)}</div>:<div className="empty"><img alt="" src="/laptop.svg"/><h3>{favorites?'No favorites yet':'Your first Peek goes here'}</h3><p>{favorites?'Tap the heart on a memory to find it here.':'Capture your laptop screen and a selfie to start your private collection.'}</p></div>}
        {page==='memories'&&calendar&&cards.length===0&&<p className="centerNote">{favorites?'Tap the heart on a memory to add it to your favorites.':'Your first saved Peek will appear on the calendar.'}</p>}
     </section>:!error?<div className="skeleton" aria-label="Loading your memories"/>:null}
-    <footer><span><LockKeyhole/>Only on this Mac</span>{demo?<button onClick={exampleToggle}>Hide examples</button>:<button onClick={()=>setPanel('help')}>How it works</button>}</footer>
+    <footer><span><LockKeyhole/>Only on this {platform.computer}</span>{demo?<button onClick={exampleToggle}>Hide examples</button>:<button onClick={()=>setPanel('help')}>How it works</button>}</footer>
     </main>
     {toast&&!panel&&<div role="status" className="toast">{toast}</div>}
     {panel==='capture'&&<Capture ring={ring} now={now} onClose={close} onSave={savedPost}/>}
@@ -208,8 +209,8 @@ export default function Peek(){
     {panel==='reminders'&&<Dialog title="Daily reminders" close={close}>
       <h2>Daily reminders</h2>
       <p>{saved?'You’re all set for today.':live?'Your two-minute window is open.':ring?'Today’s window has passed. You can still take a late Peek.':'Today’s surprise hasn’t arrived yet.'}</p>
-      <div className="settingRow"><Laptop/><div><strong>Run Peek in the menu bar</strong><p>Peek waits for an open lid, an unlocked screen and recent activity. You’ll get one prompt a day, even with the browser closed.</p></div></div>
-      <div className="settingRow"><Sun/><div><strong>Surprise window</strong><p>Peek picks a time between 9 AM and 8:30 PM. If you’re away, it waits until you’re back. Use the laptop icon in the menu bar to pause reminders or turn on Open at Login.</p></div></div>
+      <div className="settingRow"><Laptop/><div><strong>Run Peek in the {platform.menu}</strong><p>Peek waits for an open lid, an unlocked screen and recent activity. You’ll get one prompt a day, even with the browser closed. {platform.reminders}</p></div></div>
+      <div className="settingRow"><Sun/><div><strong>Surprise window</strong><p>Peek picks a time between 9 AM and 8:30 PM. If you’re away, it waits until you’re back. Use the laptop icon in the {platform.menu} to pause reminders or turn on Open at Login.</p></div></div>
       <button className="settingRow switchRow" role="switch" aria-checked={sound} onClick={()=>{localStorage.setItem('peek.sound',String(!sound));setSound(!sound);if(!sound)void playChime()}}><Bell/><strong>Browser chime</strong><span className="switch"/></button>
       <button className="primary full" onClick={close}>Done</button>
     </Dialog>}
@@ -218,7 +219,7 @@ export default function Peek(){
       <button className="settingRow" onClick={()=>setPanel('reminders')}><Bell/><strong>Daily reminders</strong><ChevronRight/></button>
       <button className="settingRow switchRow" role="switch" aria-checked={!hideDemo} onClick={exampleToggle}><Images/><div><strong>Show examples</strong><p>Only while your archive is empty.</p></div><span className="switch"/></button>
       <button className="settingRow" onClick={()=>setPanel('help')}><HelpCircle/><strong>How Peek works</strong><ChevronRight/></button>
-      <div className="settingRow"><LockKeyhole/><div><strong>Private to you</strong><p>Everything is stored on this Mac. Use the laptop icon in your menu bar and choose Show Archive in Finder to see the files.</p></div></div>
+      <div className="settingRow"><LockKeyhole/><div><strong>Private to you</strong><p>Everything is stored on this {platform.computer}. Use the laptop icon in your {platform.menu} and choose {platform.archive} to see the files.</p></div></div>
       <a className="textButton" target="_blank" rel="noreferrer" href="/examples/credits.txt">CC0 photo credits</a>
     </Dialog>}
     {panel==='help'&&<Dialog title="How Peek works" close={close}>
@@ -226,7 +227,7 @@ export default function Peek(){
       <div className="settingRow"><Timer/><div><strong>One surprise a day</strong><p>You have two minutes from the prompt. Miss it and you can still take a late Peek.</p></div></div>
       <div className="settingRow"><Camera/><div><strong>Two photos together</strong><p>Choose a window, tab or screen and allow your webcam. Capture both at once, then review or retake them.</p></div></div>
       <div className="settingRow"><ArrowLeftRight/><div><strong>Swap the view</strong><p>Click the small photo to make it the main one. Try it with an example before you save your first Peek.</p></div></div>
-      <div className="settingRow"><LockKeyhole/><div><strong>Your private memories</strong><p>Your photos stay on this Mac. You can download a copy or delete any saved Peek from Memories.</p></div></div>
+      <div className="settingRow"><LockKeyhole/><div><strong>Your private memories</strong><p>Your photos stay on this {platform.computer}. You can download a copy or delete any saved Peek from Memories.</p></div></div>
       <button className="primary full" onClick={close}>Got it</button>
     </Dialog>}
   </>

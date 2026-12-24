@@ -9,7 +9,8 @@ const resources = [
   'examples/design.webp', 'examples/music.webp',
   'examples/window.jpg', 'examples/outdoors.jpg', 'examples/credits.txt'
 ]
-const out = 'build/www'
+const windows = process.argv.includes('--windows')
+const out = windows ? 'build/windows-www' : 'build/www'
 await rm(out, { recursive: true, force: true })
 for (const file of resources) {
   const dest = out + '/' + file
@@ -25,7 +26,7 @@ await build({
   jsx: 'automatic',
   outfile: out + '/peek.js',
   minify: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { PEEK_WINDOWS: JSON.stringify(windows), 'process.env.NODE_ENV': '"production"' },
   external: ['/fonts/*', '/*.svg'],
   legalComments: 'external',
   target: ['safari16', 'chrome110']

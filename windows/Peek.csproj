@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Peek.ico</ApplicationIcon>
+    <AssemblyName>Peek</AssemblyName>
+    <Version>1.0.0-beta.1</Version>
+    <Company>Peek</Company>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Content Include="../build/windows-www/**/*" Link="www/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../LICENSE" Link="Licenses/Peek.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../node_modules/react/LICENSE" Link="Licenses/react.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../node_modules/react-dom/LICENSE" Link="Licenses/react-dom.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../node_modules/scheduler/LICENSE" Link="Licenses/scheduler.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../node_modules/lucide-react/LICENSE" Link="Licenses/lucide-react.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

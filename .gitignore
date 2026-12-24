@@ -29,3 +29,9 @@ Preview backup/
 face.jpg
 screen.jpg
 entry.json
+
+# Windows app
+/windows/**/bin/
+/windows/**/obj/
+*.user
+.vs/

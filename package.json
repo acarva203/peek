@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:web": "npm run typecheck && node scripts/web.mjs",
+    "build:web:windows": "npm run typecheck && node scripts/web.mjs --windows",
     "test": "npm run build:web && bash scripts/mac.sh test",
     "build": "npm run build:web && bash scripts/mac.sh package"
   },

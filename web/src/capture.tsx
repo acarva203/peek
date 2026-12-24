@@ -1,4 +1,5 @@
 'use client'
+import {platform} from './platform'
 import {useState,useRef,useCallback,useEffect} from 'react'
 import {Camera,Monitor,RefreshCcw,RotateCcw,LockKeyhole,X,Check,AlertCircle,SwitchCamera,Timer,LoaderCircle,ImageUp,EyeOff,Scan} from 'lucide-react'
 import {localDay, lateBy, timeText, windowEnd,lateness,type Post,type Draft} from './model'
@@ -146,7 +147,7 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
       <p>Choose a tab, window or screen, then allow your webcam. You’ll see both previews before taking the photo.</p>
       <div className="setupPreview" aria-hidden="true"><img src="/meadow.svg" alt=""/><div><Camera size={30}/></div><Monitor size={30}/></div>
       <p className="hint"><EyeOff size={18}/>Close sensitive tabs and hide notifications. A single window keeps the rest of your screen private.</p>
-      {!allowed.cam&&<div className="notice"><AlertCircle/>Open Peek in a desktop browser with camera access, such as Chrome or Safari.</div>}
+      {!allowed.cam&&<div className="notice"><AlertCircle/>Open Peek in a desktop browser with camera access, such as {platform.browsers}.</div>}
       {!allowed.screen&&allowed.cam&&<div className="notice"><AlertCircle/>This browser can’t capture a screen here. Open Peek in desktop Chrome, or choose a screenshot and take a live webcam photo.</div>}
       <div className="setupActions">
       {allowed.screen&&<button className="primary" disabled={!!busy||!allowed.cam} onClick={()=>begin()}>{busy?<LoaderCircle className="spin"/>:<Monitor/>}{busy||'Choose screen & start camera'}</button>}
