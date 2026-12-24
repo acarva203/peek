@@ -2,17 +2,20 @@
 
 BeReal but for your laptop shenanigans?
 
-Once a day, Peek gives you two minutes to capture a window and a selfie together. Review the pair, add a caption, and save it to a private calendar on your Mac. Late Peeks are welcome.
+Once a day, Peek gives you two minutes to capture a window and a selfie together. Review the pair, add a caption, and save it to a private calendar on your laptop. Late Peeks are welcome.
 
-**[Download the Mac beta](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.2/Peek-macOS-universal.zip)** · [Release notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.2) · [Privacy](PRIVACY.md)
+| Download | Requirements | Details |
+| --- | --- | --- |
+| [Mac beta 2](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.2/Peek-macOS-universal.zip) | macOS 13+, Apple silicon or Intel | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.2) |
+| [Windows beta 1](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.1/Peek-Windows-x64-Setup.exe) | Windows 11 x64 | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/windows-v1.0.0-beta.1) |
 
-For Mac laptops running macOS 13 or later, on Apple silicon or Intel. Windows support is planned.
+The Mac beta is ad hoc signed and unnotarized. The Windows installer is unsigned. Read the installation notes before running either download. [What stays on your laptop](PRIVACY.md)
 
 ![Peek's two-minute prompt above two illustrative screen and webcam pairs](docs/preview.png)
 
 *The example screens are illustrations. The portraits and landscapes are [CC0 photographs](web/public/examples/credits.txt).*
 
-## Install
+## Install on macOS
 
 1. Download `Peek-macOS-universal.zip` from [Releases](https://github.com/acarva203/peek/releases). The source archives are for developers.
 2. Unzip it, drag **Peek.app** into **Applications**, and open it. A laptop icon appears in the menu bar. Peek opens a local page in your default browser.
@@ -24,13 +27,19 @@ To verify the downloaded ZIP, save the matching `.sha256` file alongside it and 
 shasum -a 256 -c Peek-macOS-universal.zip.sha256
 ```
 
+## Install on Windows
+
+1. Download the Windows installer and its SHA-256 checksum using the links above. In PowerShell, run `Get-FileHash .\Peek-Windows-x64-Setup.exe -Algorithm SHA256` in your download folder and compare the full result to the checksum.
+2. This beta has **no publisher signature**. You may see an unknown publisher or SmartScreen warning. A matching checksum checks the download contents only. Leave security protections enabled. Stop if the hash differs, you do not trust the source or Windows blocks installation.
+3. Run the installer for your account, then open **Peek** from Start. Left-click the laptop icon in the system tray to open the browser. Right-click for reminder and archive controls. The runtime is bundled.
+
 ## Take your first Peek
 
 - Choose **Take a Peek** or **Start early**. Select a tab, window or screen, then allow your webcam. The browser handles both permissions. If screen capture is unavailable, you can choose a screenshot and use the live camera.
 - Select **Capture both**. Both streams stop. Preview, swap the images, retake or **Save privately**. You can save one pair per local day.
 - Open **Memories** to browse the calendar, edit captions, favorite a day, export a photo or delete an entry.
 
-Keep the menu bar app running for reminders. You can close the browser tab. On first launch you may get an immediate prompt. Subsequent days have a surprise time between 9 a.m. and 8:30 p.m. local time. If you are away, the timer waits for an open, awake, unlocked laptop in use. Automatic prompts require detectable lid or built-in display state. You can always start manually. Choose **Open at Login** in the menu to start Peek when you sign in.
+Keep the menu bar or system tray app running for reminders. You can close the browser tab. On first launch the Mac app may prompt immediately. The daily surprise time falls between 9 a.m. and 8:30 p.m. local time. If you are away, the timer waits for an open, awake, unlocked laptop in use. Automatic prompts require a detectable lid state. On Mac, Peek can also check the built-in display. You can always start manually. Choose **Open at Login** in the menu to start Peek when you sign in.
 
 ## Next steps
 
@@ -43,24 +52,45 @@ Your photos, mood labels, and recaps would stay on your device.
 
 ## Data and removal
 
-The menu bar’s **Show Archive in Finder** opens `~/Library/Application Support/Peek/Memories/`. Your photos stay on the Mac. Peek works offline without an account. Read [what gets saved](PRIVACY.md) before capturing sensitive windows.
+Use **Show Archive in Finder** on Mac or **Show Archive in File Explorer** on Windows. The app works offline without an account. See [privacy and storage](PRIVACY.md) for exact paths.
 
-To update, quit Peek and replace the app in Applications. To uninstall, disable **Open at Login**, quit Peek and move the app to the Trash. The archive stays in place. Back up any memories you want before separately deleting the archive.
+Quit Peek before updating. Replace the app in Applications on Mac or run the new installer on Windows. To uninstall, disable **Open at Login**, quit Peek and move the Mac app to the Trash or use Windows **Settings → Apps → Installed apps**. Both platforms keep your archive. Back up any memories you want before removing it separately.
 
 ## Build from source
 
-Use a Mac with current Xcode Command Line Tools, Node.js 22 or newer and npm. GitHub Actions uses Node.js 24.
+Start with Node.js 22 or newer and npm. GitHub Actions uses Node.js 24.
 
 ```sh
 git clone https://github.com/acarva203/peek.git
 cd peek
 npm ci --ignore-scripts
+```
+
+### macOS
+
+Install Xcode Command Line Tools, then run the following commands.
+
+```sh
 npm test
 npm run build
 ```
 
-The tests use public images in a temporary archive and need a local loopback socket. The build compiles Swift for both architectures, packages the React UI, verifies the app before and after extraction, and writes a ZIP and SHA-256 file to `dist/`. No signing account is required for this build.
+The build compiles Swift for both architectures, verifies the packaged app and writes a ZIP and SHA-256 file to `dist/`.
 
-[Report a bug](https://github.com/acarva203/peek/issues/new?template=bug-report.md) with your macOS and browser versions. Keep personal images, captions and local URLs out of public issues.
+### Windows
+
+Use the .NET 10 SDK and Inno Setup 6 on Windows. In PowerShell, with `ISCC.exe` on the path, run the following commands.
+
+```powershell
+npm run build:web:windows
+dotnet publish windows/Peek.csproj -c Release -r win-x64 --self-contained true -o build/windows-publish
+$check = Start-Process .\build\windows-publish\Peek.exe -ArgumentList "--self-test" -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Self-test failed" }
+ISCC.exe windows/installer.iss
+```
+
+The installer goes to `dist/`. Tests on both platforms use sample images and temporary archives. They require a local loopback socket.
+
+[Report a bug](https://github.com/acarva203/peek/issues/new?template=bug-report.md) with your OS and browser versions. Keep personal images, captions and local URLs out of public issues.
 
 Peek is [MIT licensed](LICENSE). See [third-party notices](THIRD_PARTY.md) for libraries, fonts and sample photos.

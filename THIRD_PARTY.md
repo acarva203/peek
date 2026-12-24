@@ -10,3 +10,5 @@ The MIT license at the project root covers the original Peek source. The followi
 | Example portraits and landscapes | CC0 | [Photography credits](web/public/examples/credits.txt) |
 
 The example desktops are illustrative compositions. Their people, apps, captions and activities are unrelated. The README preview shows these same example pairs. The build copies the library licenses from the packages pinned in the lockfile and includes the bundler's notices with the web resources.
+
+The Windows installer bundles the .NET Windows Desktop and ASP.NET Core runtimes under the [.NET license](windows/dotnet-LICENSE.txt). See the [.NET third-party notices](https://github.com/dotnet/runtime/blob/release/10.0/THIRD-PARTY-NOTICES.TXT). The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php).

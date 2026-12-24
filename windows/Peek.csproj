@@ -17,6 +17,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Content Include="../build/windows-www/**/*" Link="www/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../LICENSE" Link="Licenses/Peek.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="dotnet-LICENSE.txt" Link="Licenses/dotnet.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildSDKsPath)/../../../ThirdPartyNotices.txt" Link="Licenses/dotnet-third-party.txt"
+             Condition="Exists('$(MSBuildSDKsPath)/../../../ThirdPartyNotices.txt')" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../node_modules/react/LICENSE" Link="Licenses/react.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../node_modules/react-dom/LICENSE" Link="Licenses/react-dom.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../node_modules/scheduler/LICENSE" Link="Licenses/scheduler.txt" CopyToOutputDirectory="PreserveNewest" />

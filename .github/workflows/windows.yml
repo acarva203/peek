@@ -45,10 +45,27 @@ jobs:
           if ($setup.ExitCode -ne 0) { throw "Setup failed ($($setup.ExitCode))" }
           if (!(Test-Path "$installed\Peek.exe")) { throw 'Missing app' }
           if (!(Test-Path "$installed\Licenses\Peek.txt")) { throw 'Missing notices' }
+          if (!(Test-Path "$installed\Licenses\dotnet.txt")) { throw 'Missing runtime license' }
           $test = Start-Process "$installed\Peek.exe" -ArgumentList '--self-test' -RedirectStandardError errors.txt -RedirectStandardOutput tests.txt -Wait -PassThru
           Get-Content tests.txt,errors.txt
           if ($test.ExitCode -ne 0) { throw "Installed app failed ($($test.ExitCode))" }
           if (Test-Path $archive) { throw 'Tests touched the user archive.' }
+          # Launch the real tray host without opening a browser on the disposable runner.
+          $app = Start-Process "$installed\Peek.exe" -ArgumentList '--login' -PassThru
+          try {
+            $page = $null
+            for ($i = 0; $i -lt 20; ++$i) {
+              if ($app.HasExited) { throw 'Tray host stopped before serving the app.' }
+              try {
+                $page = Invoke-WebRequest -Uri 'http://127.0.0.1:47631/' -NoProxy -TimeoutSec 3
+                break
+              } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if ($null -eq $page -or $page.Content -notmatch 'peek.js') { throw 'Missing local page.' }
+            Write-Host 'PASS - installed tray host serves Peek over loopback'
+          } finally {
+            if (!$app.HasExited) { Stop-Process -InputObject $app; $app.WaitForExit() }
+          }
           New-Item -Path $archive -ItemType Directory -Force | Out-Null
           Set-Content "$archive\keep.txt" 'Sample'
           $remove = Start-Process "$installed\unins000.exe" -ArgumentList $options -Wait -PassThru
@@ -56,7 +73,7 @@ jobs:
           if ((Get-Content "$archive\keep.txt") -ne 'Sample') { throw 'Uninstaller changed local data.' }
           Write-Host 'PASS - installed package, self-tests, removal and archive preservation'
           $digest = (Get-FileHash -Algorithm SHA256 $installer).Hash.ToLowerInvariant()
-          Set-Content -Path "$installer.sha256" -Value "$digest  Peek-Windows-x64-Setup.exe" -Encoding ascii
+          Set-Content -Path "$installer.sha256" -Value "$digest  Peek-Windows-x64-Setup.exe`n" -Encoding ascii -NoNewline
       - name: Verify the version and include beta notes
         if: startsWith(github.ref, 'refs/tags/windows-v')
         run: |

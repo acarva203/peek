@@ -17,7 +17,7 @@ title: ""
 ## Setup
 
 - Peek version
-- macOS version and Mac model
+- Operating system version and laptop model
 - Browser and version
 - For reminder issues, was the laptop open, awake and unlocked?
 
