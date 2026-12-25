@@ -4,6 +4,8 @@ about: Report a problem with Peek using public examples
 title: ""
 ---
 
+For a security issue, please [report privately](https://github.com/acarva203/peek/security/advisories/new).
+
 ## What happened?
 
 ## What did you expect?

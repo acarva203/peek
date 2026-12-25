@@ -43,6 +43,10 @@ internal sealed class Sessions
             return true;
         }
     }
+    public void Close(string key)
+    {
+        lock (gate) tabs.Remove(key);
+    }
     public void Revoke()
     {
         lock (gate) { grants.Clear(); tabs.Clear(); }

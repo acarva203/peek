@@ -6,8 +6,8 @@ Once a day, Peek gives you two minutes to capture a window and a selfie together
 
 | Download | Requirements | Details |
 | --- | --- | --- |
-| [Mac beta 2](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.2/Peek-macOS-universal.zip) | macOS 13+, Apple silicon or Intel | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.2) |
-| [Windows beta 1](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.1/Peek-Windows-x64-Setup.exe) | Windows 11 x64 | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/windows-v1.0.0-beta.1) |
+| [Mac beta 3](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.3/Peek-macOS-universal.zip) | macOS 13+, Apple silicon or Intel | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.3) |
+| [Windows beta 2](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.2/Peek-Windows-x64-Setup.exe) | Windows 11 x64 | [Notes and checksum](https://github.com/acarva203/peek/releases/tag/windows-v1.0.0-beta.2) |
 
 The Mac beta is ad hoc signed and unnotarized. The Windows installer is unsigned. Read the installation notes before running either download. [What stays on your laptop](PRIVACY.md)
 
@@ -32,6 +32,16 @@ shasum -a 256 -c Peek-macOS-universal.zip.sha256
 1. Download the Windows installer and its SHA-256 checksum using the links above. In PowerShell, run `Get-FileHash .\Peek-Windows-x64-Setup.exe -Algorithm SHA256` in your download folder and compare the full result to the checksum.
 2. This beta has **no publisher signature**. You may see an unknown publisher or SmartScreen warning. A matching checksum checks the download contents only. Leave security protections enabled. Stop if the hash differs, you do not trust the source or Windows blocks installation.
 3. Run the installer for your account, then open **Peek** from Start. Left-click the laptop icon in the system tray to open the browser. Right-click for reminder and archive controls. The runtime is bundled.
+
+## Protect your memories
+
+New photos and captions are encrypted locally. Keep your Mac login Keychain or original Windows user profile. Copying the archive to a different account or restoring only the archive folder can leave the memories unreadable.
+
+Older memories stay readable in their original format. Back them up securely, then choose **Settings → Encrypt older memories** to convert them. Peek verifies each encrypted pair before removing the old files. Previous versions cannot read converted entries. Downloads are ordinary JPEGs.
+
+**Settings → Lock this tab** closes a session. Ten minutes without interaction, a system lock or losing contact with the desktop app also locks the page. Open a fresh tab from the menu bar or tray. A preview has a separate three-minute deadline, including time waiting for permissions. Close the capture dialog before leaving the laptop.
+
+See [privacy and storage](PRIVACY.md) and [download verification and private reporting](SECURITY.md).
 
 ## Take your first Peek
 
@@ -74,6 +84,8 @@ Install Xcode Command Line Tools, then run the following commands.
 npm test
 npm run build
 ```
+
+For the synthetic camera and screen tests, install Chrome and run `npm run test:privacy` after the native tests.
 
 The build compiles Swift for both architectures, verifies the packaged app and writes a ZIP and SHA-256 file to `dist/`.
 

@@ -101,6 +101,12 @@ func exercise() async throws{
     let upgrade = try await call("/api/peeks",["id":replacement.id,"action":"protect"])
     test(upgrade.status==200 && !fm.fileExists(atPath:legacy.path),"verified upgrade")
     test(try await call(upgrade.json["screen"] as! String).data==large,"upgrade kept screen")
+    let first = credential
+    credential = site.sessions.exchange(site.sessions.launch())!
+    test(try await call("/api/lock",[:]).status == 200,"lock tab")
+    test(try await call("/api/peeks").status == 401,"tab credential removed")
+    credential = first
+    test(try await call("/api/peeks").status == 200,"second tab remains usable")
     let outstanding = site.sessions.launch()
     site.revoke()
     test(site.sessions.exchange(outstanding)==nil,"revoke outstanding launch")

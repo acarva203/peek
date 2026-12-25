@@ -7,6 +7,11 @@ export function lock(){
   try{sessionStorage.removeItem('peek.session')}catch{}
   window.dispatchEvent(new Event('peek-lock'))
 }
+export function lockTab(){
+  const key=sessionStorage.getItem('peek.session')
+  lock()
+  if(key)void fetch('/api/lock',{method:'POST',headers:{'X-Peek':key},cache:'no-store',redirect:'error',keepalive:true}).catch(()=>{})
+}
 export async function connect(grant:string|null){
   if(grant){
     sessionStorage.removeItem('peek.session')

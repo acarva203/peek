@@ -92,10 +92,15 @@ final class Archive {
         let temp = dir.appendingPathComponent(".saving-"+UUID().uuidString)
         try fm.createDirectory(at:temp,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
         defer { if exists(temp) { try? fm.removeItem(at:temp) } }
+        // Never issue a replacement key for a populated archive after key loss.
+        let canCreate = try !fm.contentsOfDirectory(atPath:folder.path).contains { day in
+            guard let path = try? directory(day) else { return false }
+            return encrypted(path)
+        }
         for (name, bytes) in zip(names, [face, screen, metadata]) {
             let context = dir.lastPathComponent+"/"+name
             let path = temp.appendingPathComponent(name+".peek")
-            let sealed = try vault.seal(bytes, context:context, create:true)
+            let sealed = try vault.seal(bytes, context:context, create:canCreate)
             try sealed.write(to:path,options:.atomic)
             guard try vault.open(readFile(path),context:context) == bytes else {throw VaultError.invalid}
         }

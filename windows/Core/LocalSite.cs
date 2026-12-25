@@ -93,6 +93,12 @@ internal sealed class LocalSite(Journal archive, string www) : IAsyncDisposable
             if ((path.StartsWith("/api/", StringComparison.Ordinal) || path.StartsWith("/photo/", StringComparison.Ordinal))
                 && !sessions.Valid(key, request.Headers["X-Peek-Active"].ToString() == "1"))
                 throw new RequestError(401, "Reopen Peek from the system tray to reconnect.");
+            if (path == "/api/lock" && !get)
+            {
+                sessions.Close(key);
+                await Reply(200, new { ok = true });
+                return;
+            }
             if (path is "/api/prompt" or "/api/peeks")
             {
                 if (path == "/api/prompt")

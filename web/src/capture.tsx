@@ -132,6 +132,10 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
     const id=session.current
     try{
       setBusy('Taking Peek…')
+      // Revalidate after a delayed shutter before reading either video frame.
+      await request('/prompt')
+      if(id!==session.current||expired())return
+      if(document.hidden||document.documentElement.classList.contains('covered')){again();return}
       if(camera.current?.getVideoTracks()[0]?.readyState!=='live'||(!uploaded.current&&display.current?.getVideoTracks()[0]?.readyState!=='live'))throw Error('One of the previews stopped. Please reconnect both devices.')
       const taken=Date.now()
       // Both draws happen in the same event turn, before either JPEG finishes encoding.

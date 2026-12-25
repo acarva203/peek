@@ -37,6 +37,10 @@ final class Sessions {
         if active { tabs[key] = now.addingTimeInterval(600) }
         return true
     }
+    func close(_ key:String) {
+        lock.lock(); defer { lock.unlock() }
+        tabs[key] = nil
+    }
     func revoke() {
         lock.lock(); defer { lock.unlock() }
         grants.removeAll()

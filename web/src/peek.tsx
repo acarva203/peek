@@ -3,7 +3,7 @@ import {platform} from './platform'
 import {useEffect,useState,useCallback,useMemo,useRef} from 'react'
 import {Camera,Bell,Images,Sun,Clock3,Settings2,HelpCircle,Check,ChevronLeft,ChevronRight,CalendarDays,ArrowLeftRight,Grid2X2,Rows2,LockKeyhole,Star,Download,Trash2,PenLine,Timer,Maximize2,Monitor,MonitorSmartphone,ChevronDown,SlidersHorizontal,X,CloudSun,AlertCircle,Heart,Info,Laptop,Calendar,CheckCircle2} from 'lucide-react'
 import {type Post,windowEnd,timeText,localDay,lateness} from './model'
-import {lock,photo} from './request'
+import {lock,lockTab,photo} from './request'
 import {Dialog,Picture,Photo,request} from './ui'
 
 import {examples} from './examples'
@@ -275,7 +275,7 @@ export default function Peek(){
       <button className="settingRow switchRow" role="switch" aria-checked={!hideDemo} onClick={exampleToggle}><Images/><div><strong>Show examples</strong><p>Only while your archive is empty.</p></div><span className="switch"/></button>
       <button className="settingRow" onClick={()=>setPanel('help')}><HelpCircle/><strong>How Peek works</strong><ChevronRight/></button>
       <div className="settingRow"><LockKeyhole/><div><strong>Private to you</strong><p>Everything is stored on this {platform.computer}. Use the laptop icon in your {platform.menu} and choose {platform.archive} to see the files.</p></div></div>
-      <button className="secondary" onClick={lock}>Lock this tab</button>
+      <button className="secondary" onClick={lockTab}>Lock this tab</button>
       <a className="textButton" target="_blank" rel="noreferrer" href="/examples/credits.txt">CC0 photo credits</a>
     </Dialog>}
     {panel==='help'&&<Dialog title="How Peek works" close={close}>

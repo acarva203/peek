@@ -46,6 +46,7 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
         set { prefs.set(newValue,forKey:key) }
     }
     var screenAwake = true
+    var previousLid = lidOpen()
     var paused = false
     let work = NSWorkspace.shared
     var today: Date? {
@@ -168,7 +169,12 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
     @objc func tick(){
         let now=Date()
         guard let server=server,!server.origin.isEmpty else{return}
-        if !screenAwake || !unlocked() || CGDisplayIsAsleep(CGMainDisplayID()) != 0 || !lidOpen() { server.revoke() }
+        // Unknown lid state disables reminders, but still allows a manual tab.
+        let lid = lidOpen()
+        if !screenAwake || !unlocked() || CGDisplayIsAsleep(CGMainDisplayID()) != 0 || (previousLid && !lid) {
+            server.revoke()
+        }
+        previousLid = lid
         if server.archive.hasEntry(now) {
             item.button?.title=""
             if stamp != nil {closePanel()}

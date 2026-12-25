@@ -58,6 +58,10 @@ final class LocalSite {
                 return .error("Open Peek from your Mac menu bar to reconnect.",401)
             }
         }
+        if path == "/api/lock", method == "POST" {
+            sessions.close(credential)
+            return .json(["ok":true])
+        }
         if path.hasPrefix("/api/") {
             if method == "POST" && !(headers["content-type"] ?? "").lowercased().hasPrefix("application/json") {
                 return .error("Expected JSON.",400)

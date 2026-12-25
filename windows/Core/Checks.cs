@@ -124,6 +124,17 @@ internal static class Checks
             Check(upgrade.IsSuccessStatusCode && !File.Exists(raw), "verified upgrade");
             var upgraded = (await upgrade.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("face").GetString();
             Check((await client.GetByteArrayAsync(upgraded)).SequenceEqual(face), "upgrade kept photo");
+            var second = new Uri(host.LaunchUrl).Fragment["#open=".Length..];
+            client.DefaultRequestHeaders.Remove("X-Peek");
+            client.DefaultRequestHeaders.Add("X-Peek", second);
+            var tab = await client.PostAsJsonAsync("/api/session", new {});
+            client.DefaultRequestHeaders.Remove("X-Peek");
+            client.DefaultRequestHeaders.Add("X-Peek", (await tab.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("session").GetString());
+            Check((await client.PostAsJsonAsync("/api/lock", new {})).IsSuccessStatusCode, "lock tab");
+            Check((int)(await client.GetAsync(path)).StatusCode == 401, "tab session removed");
+            client.DefaultRequestHeaders.Remove("X-Peek");
+            client.DefaultRequestHeaders.Add("X-Peek", key);
+            Check((await client.GetAsync(path)).IsSuccessStatusCode, "other tab remains usable");
             host.Revoke();
             Check((int)(await client.GetAsync(path)).StatusCode == 401 && (int)(await client.GetAsync(upgraded)).StatusCode == 401, "lock ends access");
         }
