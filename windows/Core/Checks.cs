@@ -26,6 +26,17 @@ internal static class Checks
         Check(DailyPrompt.Remaining(0, 0) == 120 && DailyPrompt.Remaining(119999, 0) == 1 &&
             DailyPrompt.Remaining(120000, 0) == 0, "timer boundary");
 
+        var time = DateTimeOffset.Now;
+        var clock = new Sessions(() => time);
+        var expired = clock.Launch();
+        time = time.AddSeconds(61);
+        Check(clock.Exchange(expired) == null, "expired launch");
+        var token = clock.Exchange(clock.Launch())!;
+        time = time.AddSeconds(599);
+        Check(clock.Valid(token), "session available");
+        time = time.AddSeconds(2);
+        Check(!clock.Valid(token), "idle expiry");
+
         var root = Directory.CreateTempSubdirectory("peek-tests-").FullName;
         try
         {
@@ -51,6 +62,12 @@ internal static class Checks
             client.DefaultRequestHeaders.Add("Origin", "https://example.com");
             Check((int)(await client.GetAsync(path)).StatusCode == 403, "foreign page");
             client.DefaultRequestHeaders.Remove("Origin");
+            var opened = await client.PostAsJsonAsync("/api/session", new {});
+            Check(opened.IsSuccessStatusCode, "open session");
+            Check((int)(await client.PostAsJsonAsync("/api/session", new {})).StatusCode == 401, "single-use launch");
+            var key = (await opened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("session").GetString()!;
+            client.DefaultRequestHeaders.Remove("X-Peek");
+            client.DefaultRequestHeaders.Add("X-Peek", key);
             var prompt = await client.PostAsJsonAsync("/api/prompt", new { action = "start" });
             var state = await prompt.Content.ReadFromJsonAsync<PromptState>();
             Check(state is { Saved: false, Ring: > 0 }, "manual prompt");
@@ -68,6 +85,18 @@ internal static class Checks
             var id = pair.GetProperty("id").GetString();
             var photo = pair.GetProperty("face").GetString()!;
             Check(pair.GetProperty("late").GetInt64() == late, "lateness");
+            client.DefaultRequestHeaders.Remove("X-Peek");
+            Check((int)(await client.GetAsync(photo)).StatusCode == 401, "image requires session");
+            client.DefaultRequestHeaders.Add("X-Peek", key);
+            string day = Path.Combine(sample.Folder, body.day);
+            var encrypted = Path.Combine(day,"sealed","face.jpg.peek");
+            var original = File.ReadAllBytes(encrypted);
+            Check(!File.Exists(Path.Combine(day,"face.jpg")) && !original.SequenceEqual(face), "protected file");
+            var broken = original.ToArray();
+            broken[0] ^= 1;
+            File.WriteAllBytes(encrypted, broken);
+            Check((int)(await client.GetAsync(photo)).StatusCode == 404, "reject damaged image");
+            File.WriteAllBytes(encrypted,original);
             Check((await client.GetByteArrayAsync(photo)).SequenceEqual(face), "exact JPEG");
             var screen = await client.GetAsync(pair.GetProperty("screen").GetString());
             Check(screen.Headers.CacheControl?.NoStore == true && (await screen.Content.ReadAsByteArrayAsync()).SequenceEqual(jpeg), "uncached screen");
@@ -79,8 +108,24 @@ internal static class Checks
             Check(saved.GetProperty("favorite").GetBoolean() && saved.GetProperty("caption").GetString() == "New caption", "reload");
             Check(reload.Photo(photo) == null, "old URLs expire");
             Check((int)(await client.PostAsJsonAsync(path, new { id, action = "share" })).StatusCode == 400, "no sharing");
+            string extra = Path.Combine(day,"keep.txt");
+            File.WriteAllText(extra, "sample");
             Check((await client.PostAsJsonAsync(path, new { id, action = "delete" })).IsSuccessStatusCode, "delete");
-            Check((int)(await client.GetAsync(photo)).StatusCode == 404 && !Directory.EnumerateFileSystemEntries(sample.Folder).Any(), "cleanup");
+            Check((int)(await client.GetAsync(photo)).StatusCode == 404 && File.ReadAllText(extra) == "sample", "keep unrelated files");
+            var again = await client.PostAsJsonAsync(path, body);
+            Check((int)again.StatusCode == 201, "reuse date with unrelated file");
+            var other = (await again.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+            Check((await client.PostAsJsonAsync(path, new { id = other, action = "delete" })).IsSuccessStatusCode, "remove replacement");
+            File.WriteAllBytes(Path.Combine(day,"face.jpg"),face);
+            File.WriteAllBytes(Path.Combine(day,"screen.jpg"),jpeg);
+            var raw = Path.Combine(day,"entry.json");
+            File.WriteAllBytes(raw,JsonSerializer.SerializeToUtf8Bytes(new Entry(id!,body.day,taken.ToUnixTimeMilliseconds(),0,"sample",false),new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+            var upgrade = await client.PostAsJsonAsync(path,new { id, action="protect" });
+            Check(upgrade.IsSuccessStatusCode && !File.Exists(raw), "verified upgrade");
+            var upgraded = (await upgrade.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("face").GetString();
+            Check((await client.GetByteArrayAsync(upgraded)).SequenceEqual(face), "upgrade kept photo");
+            host.Revoke();
+            Check((int)(await client.GetAsync(path)).StatusCode == 401 && (int)(await client.GetAsync(upgraded)).StatusCode == 401, "lock ends access");
         }
         finally { Directory.Delete(root, true); }
         Console.WriteLine("Passed schedule, session, local API, screen + webcam, persistence and deletion checks.");

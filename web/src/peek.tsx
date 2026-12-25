@@ -3,7 +3,8 @@ import {platform} from './platform'
 import {useEffect,useState,useCallback,useMemo,useRef} from 'react'
 import {Camera,Bell,Images,Sun,Clock3,Settings2,HelpCircle,Check,ChevronLeft,ChevronRight,CalendarDays,ArrowLeftRight,Grid2X2,Rows2,LockKeyhole,Star,Download,Trash2,PenLine,Timer,Maximize2,Monitor,MonitorSmartphone,ChevronDown,SlidersHorizontal,X,CloudSun,AlertCircle,Heart,Info,Laptop,Calendar,CheckCircle2} from 'lucide-react'
 import {type Post,windowEnd,timeText,localDay,lateness} from './model'
-import {Dialog,Picture,request} from './ui'
+import {lock,photo} from './request'
+import {Dialog,Picture,Photo,request} from './ui'
 
 import {examples} from './examples'
 import {Capture} from './capture'
@@ -28,7 +29,7 @@ function Month({posts,now,open}:{posts:Post[];now:number;open:(p:Post)=>void}){
       {slots.map(d=>{
         const day=localDay(+new Date(month.getFullYear(),month.getMonth(),d))
         const p=index.get(day)
-        return p?<button key={day} title={p.caption||dateText(p.taken)} className="day filled" onClick={()=>open(p)}><img src={p.screen} alt=""/><span>{d}</span><img src={p.face} alt={dateText(p.taken)}/></button>:<span key={day} className={'day'+(localDay(now)===day?' current':'')}><span>{d}</span></span>
+        return p?<button key={day} title={p.caption||dateText(p.taken)} className="day filled" onClick={()=>open(p)}><Photo loading="lazy" src={p.screen} alt=""/><span>{d}</span><Photo loading="lazy" src={p.face} alt={dateText(p.taken)}/></button>:<span key={day} className={'day'+(localDay(now)===day?' current':'')}><span>{d}</span></span>
       })}
     </div>
   </section>
@@ -36,6 +37,20 @@ function Month({posts,now,open}:{posts:Post[];now:number;open:(p:Post)=>void}){
 function Memory({post,close,update,remove}:{post:Post;close:()=>void;update:(p:Post)=>void;remove:(p:Post)=>void}){
   const [mode,setMode]=useState<'view'|'edit'|'delete'>('view')
   const [text,setText]=useState(post.caption),[busy,setBusy]=useState(false),[error,setError]=useState('')
+  async function download(src:string,kind:string){
+    setBusy(true);setError('')
+    try{
+      const image=await photo(src)
+      const a=document.createElement('a')
+      const url=URL.createObjectURL(image)
+      a.href=url;a.download='Peek-'+post.day+'-'+kind+'.jpg'
+      const clear=()=>{URL.revokeObjectURL(url);window.removeEventListener('peek-lock',clear)}
+      window.addEventListener('peek-lock',clear)
+      window.setTimeout(clear,3000)
+      a.click()
+    }catch(e){setError((e as Error).message)}
+    finally{setBusy(false)}
+  }
   async function modify(action:string){
     if(post.demo)return
     setBusy(true);setError('')
@@ -51,18 +66,50 @@ function Memory({post,close,update,remove}:{post:Post;close:()=>void;update:(p:P
     {stamp(post)}
     <Picture screen={post.screen} face={post.face} large/>
     {mode==='view'&&<>{post.caption&&<p className="memoryCaption">{post.caption}</p>}
+    {post.legacy&&<p className="privacyNote">This older memory isn’t encrypted yet. Open Settings to protect it.</p>}
     {post.demo?<p className="hint"><Info/>This is a sample. Click the inset to switch photos. <a href="/examples/credits.txt" target="_blank" rel="noreferrer">Photo credits</a></p>:<>
     <div className="actionRow wrap">
       <button disabled={busy} className={'iconButton'+(post.favorite?' loved':'')} onClick={()=>modify('favorite')} title={post.favorite?'Remove from favorites':'Add to favorites'} aria-label={post.favorite?'Remove from favorites':'Add to favorites'}><Heart fill={post.favorite?'currentColor':'none'}/></button>
       <button className="textButton" disabled={busy} onClick={()=>setMode('edit')}><PenLine/> {post.caption?'Edit caption':'Add caption'}</button><span className="push"/>
-      <a className="secondary" href={post.screen} download={'Peek-'+post.day+'-screen.jpg'}><Download/>Screen</a><a className="secondary" href={post.face} download={'Peek-'+post.day+'-selfie.jpg'}><Download/>Selfie</a>
+      <button disabled={busy} className="secondary" onClick={()=>download(post.screen,'screen')}><Download/>Screen</button>
+      <button disabled={busy} className="secondary" onClick={()=>download(post.face,'selfie')}><Download/>Selfie</button>
       <button className="iconButton delete" title="Delete Peek" aria-label="Delete Peek" onClick={()=>setMode('delete')}><Trash2/></button>
     </div></>}
     </>}
     {mode==='edit'&&<form onSubmit={e=>{e.preventDefault();void modify('caption')}}><input autoFocus className="captionInput" aria-label="Caption" placeholder="Add a caption" maxLength={180} value={text} onChange={e=>setText(e.target.value)}/><div className="actionRow"><span className="push"/><button type="button" className="secondary" onClick={()=>{setText(post.caption);setMode('view')}}>Cancel</button><button disabled={busy} className="primary">Save</button></div></form>}
-    {mode==='delete'&&<div className="actionRow wrap"><strong>Delete both photos and the caption?</strong><span className="push"/><button className="secondary" onClick={()=>setMode('view')}>Cancel</button><button disabled={busy} className="danger" onClick={()=>modify('delete')}>Delete forever</button></div>}
+    {mode==='delete'&&<div className="actionRow wrap"><strong>Remove both photos and the caption? Exports and backups will remain.</strong><span className="push"/><button className="secondary" onClick={()=>setMode('view')}>Cancel</button><button disabled={busy} className="danger" onClick={()=>modify('delete')}>Delete from Peek</button></div>}
     {error&&<p role="alert">{error}</p>}
   </Dialog>
+}
+
+function Protection({posts,refresh}:{posts:Post[],refresh:()=>Promise<void>}){
+  const [confirm,setConfirm]=useState(false)
+  const [progress,setProgress]=useState('')
+  const [error,setError]=useState('')
+  const older=posts.filter(p=>p.legacy)
+  async function protect(){
+    setError('')
+    try{
+      for(const [i,post] of older.entries()){
+        setProgress('Encrypting '+(i+1)+' of '+older.length+'…')
+        await request('',{action:'protect',id:post.id})
+      }
+      setConfirm(false)
+    }catch{setError('Upgrade paused. Check free space and account access, then try again.')}
+    finally{await refresh();setProgress('')}
+  }
+  return <>
+    <div className="settingRow"><LockKeyhole/><div><strong>Local encryption</strong>
+      <p>New memories use your {platform.computer==='Mac'?'Mac login Keychain':'Windows account'}. Export copies before moving to another computer. Exports are ordinary JPEGs.</p>
+      {older.length>0&&<p>{older.length===1?'One older memory needs encryption.':older.length+' older memories need encryption.'}</p>}
+    </div></div>
+    {older.length>0&&(!confirm?
+      <button className="secondary" onClick={()=>setConfirm(true)}>Encrypt older memories</button>:
+      <><p className="privacyNote">Keep a secure backup first. Peek will verify each encrypted copy before removing the original files. Older app versions can’t open encrypted memories.</p>
+      <div className="actionRow"><button disabled={!!progress} onClick={()=>setConfirm(false)} className="secondary">Cancel</button>
+      <button disabled={!!progress} className="primary" onClick={protect}>{progress||'Encrypt on this device'}</button></div></>)}
+    {error&&<p role="alert">{error}</p>}
+  </>
 }
 
 export default function Peek(){
@@ -89,11 +136,13 @@ export default function Peek(){
     setHideDemo(localStorage.getItem('peek.hideDemo')==='true')
     setSound(localStorage.getItem('peek.sound')==='true')
     let alive=true, previousDay='', lastRing=-1, wasSaved=false
+    let generation=0
     const update=async()=>{
-      if(document.hidden)return
+      const check=generation
       try{
         const data=await request<{day:string;ring:number;saved:boolean}>('/prompt')
-        if(!alive)return
+        if(!alive||check!==generation)return
+        if(!document.hidden)document.documentElement.classList.remove('covered')
         if(previousDay!==data.day||data.saved!==wasSaved)await refresh()
         if(lastRing===0 && data.ring && !data.saved && Date.now()-data.ring<7000){
           showToast('Time to Peek! You have two minutes.')
@@ -101,14 +150,19 @@ export default function Peek(){
         }
         previousDay=data.day;wasSaved=data.saved;lastRing=data.ring
         setRing(data.ring)
-      }catch(err){if(alive){setError((err as Error).message);setLoaded(true)}}
+      }catch{if(alive)lock()}
     }
     const updateTime=()=>setNow(Date.now())
-    const onFocus=()=>{updateTime();void update();if(!document.hidden)void refresh()}
+    const onFocus=()=>{
+      generation++
+      if(document.hidden)document.documentElement.classList.add('covered')
+      updateTime();void update()
+      if(!document.hidden)void refresh()
+    }
     const onHash=()=>setPage(location.hash==='#memories'?'memories':'today')
     updateTime();void update()
     const timer=setInterval(updateTime,1000)
-    const status=setInterval(update,4000)
+    const status=setInterval(update,2000)
     window.addEventListener('hashchange',onHash)
     document.addEventListener('visibilitychange',onFocus)
     return()=>{alive=false;clearInterval(timer);clearInterval(status);clearTimeout(toastTimer.current);window.removeEventListener('hashchange',onHash);document.removeEventListener('visibilitychange',onFocus)}
@@ -216,10 +270,12 @@ export default function Peek(){
     </Dialog>}
     {panel==='settings'&&<Dialog title="Settings" close={close}>
       <h2>Settings</h2>
+      <Protection posts={posts} refresh={refresh}/>
       <button className="settingRow" onClick={()=>setPanel('reminders')}><Bell/><strong>Daily reminders</strong><ChevronRight/></button>
       <button className="settingRow switchRow" role="switch" aria-checked={!hideDemo} onClick={exampleToggle}><Images/><div><strong>Show examples</strong><p>Only while your archive is empty.</p></div><span className="switch"/></button>
       <button className="settingRow" onClick={()=>setPanel('help')}><HelpCircle/><strong>How Peek works</strong><ChevronRight/></button>
       <div className="settingRow"><LockKeyhole/><div><strong>Private to you</strong><p>Everything is stored on this {platform.computer}. Use the laptop icon in your {platform.menu} and choose {platform.archive} to see the files.</p></div></div>
+      <button className="secondary" onClick={lock}>Lock this tab</button>
       <a className="textButton" target="_blank" rel="noreferrer" href="/examples/credits.txt">CC0 photo credits</a>
     </Dialog>}
     {panel==='help'&&<Dialog title="How Peek works" close={close}>

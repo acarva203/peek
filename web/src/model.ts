@@ -6,6 +6,7 @@ export interface Post {
   caption: string;
   screen: string;
   face: string;
+  legacy?: boolean;
   demo?: boolean;
   favorite: boolean;
 }

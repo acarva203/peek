@@ -252,3 +252,10 @@ footer{margin-top:24px}.dialogBody{padding:22px 18px}.dialog h2{font-size:1.29re
   .cards.only .cardText strong{font-size:1.45rem}
   .cards.only .summaryCaption{margin-top:15px;-webkit-line-clamp:6}
 }
+
+/* Keep the whole page, including open modal dialogs, concealed until revalidated. */
+.covered body,.covered dialog{visibility:hidden!important}
+.locked{width:min(90%,420px);margin:22vh auto;text-align:center}
+.locked h1{margin:16px 0 8px;font-size:30px;letter-spacing:-1px}
+.locked p,.privacyNote{color:var(--muted);line-height:1.5}
+.privacyNote{font-size:14px;margin:10px 0 14px}

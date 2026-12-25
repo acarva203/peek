@@ -41,7 +41,10 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
   const screen=useRef<HTMLVideoElement>(null),cam=useRef<HTMLVideoElement>(null)
   const display=useRef<MediaStream|null>(null),camera=useRef<MediaStream|null>(null),uploaded=useRef<Blob|null>(null)
   const session=useRef(0),timeout=useRef<number|undefined>(undefined),file=useRef<HTMLInputElement>(null)
+  const deadline=useRef(0),expiry=useRef<number|undefined>(undefined)
   const reset=useCallback(()=>{
+    deadline.current=0
+    clearTimeout(expiry.current)
     session.current++
     clearTimeout(timeout.current)
     stop(display.current);stop(camera.current)
@@ -60,18 +63,33 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
     setAllowed({screen:!!navigator.mediaDevices?.getDisplayMedia,cam:!!navigator.mediaDevices?.getUserMedia})
     const leave=()=>{reset()}
     window.addEventListener('pagehide',leave)
-    return()=>{window.removeEventListener('pagehide',leave);reset()}
+    window.addEventListener('peek-lock',leave)
+    return()=>{window.removeEventListener('pagehide',leave);window.removeEventListener('peek-lock',leave);reset()}
   },[reset])
   useEffect(()=>()=>{if(chosen)URL.revokeObjectURL(chosen)},[chosen])
   useEffect(()=>()=>{if(images){URL.revokeObjectURL(images.face);URL.revokeObjectURL(images.screen)}},[images])
+  function expired(){
+    if(!deadline.current||Date.now()<deadline.current)return false
+    again();setError('The preview timed out. Start again when you’re ready.')
+    return true
+  }
   useEffect(()=>{
-    if(stage!=='live')return
-    const id=window.setTimeout(()=>{again();setError('The preview timed out and both devices are off. Start again when you’re ready.')},180000)
-    return()=>clearTimeout(id)
-  },[stage])
+    const resume=()=>{
+      if(document.hidden&&count){again();return}
+      expired()
+    }
+    document.addEventListener('visibilitychange',resume)
+    return ()=>document.removeEventListener('visibilitychange',resume)
+  },[count])
   async function begin(screenshot?:File){
     reset()
     const id=session.current
+    // The camera permission prompt may never settle. Start the deadline
+    // before opening either device and reject grants arriving after it.
+    deadline.current=Date.now()+180000
+    expiry.current=window.setTimeout(()=>{
+      if(id===session.current){again();setError('The preview timed out. Start again when you’re ready.')}
+    },180000)
     setError('');setBusy(screenshot?'Opening image…':'Choose a window…')
     setCameraReady(false);setScreenReady(false)
     let cameraStep=false
@@ -81,27 +99,27 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
         const picture=await createImageBitmap(screenshot)
         const blob=await frame(picture,false)
         picture.close()
-        if(id!==session.current)return
+        if(id!==session.current||expired())return
         uploaded.current=blob;setChosen(URL.createObjectURL(blob));setScreenReady(true)
       } else {
         const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:10,max:15}},audio:false,selfBrowserSurface:'exclude',surfaceSwitching:'include'} as DisplayMediaStreamOptions)
-        if(id!==session.current){stop(stream);return}
+        if(id!==session.current||expired()){stop(stream);return}
         display.current=stream
         stream.getVideoTracks()[0].onended=()=>lost(false)
         screen.current!.srcObject=stream
         await screen.current!.play()
-        if(id!==session.current)return
+        if(id!==session.current||expired())return
         setScreenReady(true)
       }
       cameraStep=true
       setBusy('Starting camera…')
       const device=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960},aspectRatio:{ideal:4/3}},audio:false})
-      if(id!==session.current){stop(device);return}
+      if(id!==session.current||expired()){stop(device);return}
       camera.current=device
       device.getVideoTracks()[0].onended=()=>lost(true)
       cam.current!.srcObject=device
       await cam.current!.play()
-      if(id!==session.current)return
+      if(id!==session.current||expired())return
       setCameraReady(true);setStage('live');setBusy('')
     }catch(e){
       if(id!==session.current)return
@@ -109,6 +127,8 @@ export function Capture({now,ring,onClose,onSave}:{now:number;ring:number;onClos
     }
   }
   async function take(){
+    if(!deadline.current||expired())return
+    if(document.hidden||document.documentElement.classList.contains('covered')){again();return}
     const id=session.current
     try{
       setBusy('Taking Peek…')

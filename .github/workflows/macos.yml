@@ -23,7 +23,17 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - name: Test archive access with a disposable login keychain
+        run: |
+          kc="$RUNNER_TEMP/peek-tests.keychain-db"
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$kc"
+          security unlock-keychain -p "$password" "$kc"
+          security list-keychains -d user -s "$kc"
+          security default-keychain -d user -s "$kc"
+          PEEK_TEST_KEYCHAIN=1 npm test
+      - name: Verify capture shutdown and private photos in Chrome
+        run: npm run test:privacy
       - run: npm run build
       - name: Confirm the beta tag and include its release notes
         if: startsWith(github.ref, 'refs/tags/v')
@@ -62,15 +72,23 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: mac-beta
+      - name: Check the tested download
+        run: sha256sum -c Peek-macOS-universal.zip.sha256
+      - name: Attest the release file
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: Peek-macOS-universal.zip
+          create-storage-record: false
       - name: Create a GitHub prerelease from the verified files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum -c Peek-macOS-universal.zip.sha256
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --prerelease --latest=false --title "Peek ${GITHUB_REF_NAME#v} for macOS" \
             --notes-file notes.md Peek-macOS-universal.zip Peek-macOS-universal.zip.sha256

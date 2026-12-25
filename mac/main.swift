@@ -67,6 +67,8 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
         for name in [NSWorkspace.screensDidWakeNotification,NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
             center.addObserver(self,selector:#selector(waking),name:name,object:nil)
         }
+        DistributedNotificationCenter.default().addObserver(self, selector:#selector(sleeping), name:Notification.Name("com.apple.screenIsLocked"), object:nil)
+        DistributedNotificationCenter.default().addObserver(self, selector:#selector(waking), name:Notification.Name("com.apple.screenIsUnlocked"), object:nil)
         do {
             let support=try FileManager.default.url(for:.applicationSupportDirectory,in:.userDomainMask,appropriateFor:nil,create:true)
             let folder=support.appendingPathComponent("Peek/Memories",isDirectory:true)
@@ -101,6 +103,7 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func applicationWillTerminate(_ notification:Notification){server?.stop()}
     @objc func sleeping(_ notification:Notification) {
         screenAwake=false
+        server?.revoke()
         closePanel()
     }
     @objc func waking(_ notification:Notification) {
@@ -165,6 +168,7 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
     @objc func tick(){
         let now=Date()
         guard let server=server,!server.origin.isEmpty else{return}
+        if !screenAwake || !unlocked() || CGDisplayIsAsleep(CGMainDisplayID()) != 0 || !lidOpen() { server.revoke() }
         if server.archive.hasEntry(now) {
             item.button?.title=""
             if stamp != nil {closePanel()}

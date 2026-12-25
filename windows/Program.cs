@@ -123,7 +123,7 @@ internal sealed class TrayApp : ApplicationContext
                 state.Ring > 0 ? "Today’s reminder has started" :
                 laptop.Open == null ? "Lid state unavailable · Start manually" : "Waiting for today’s surprise";
         };
-        laptop.Unavailable += HideReminder;
+        laptop.Unavailable += () => { site.Revoke(); HideReminder(); };
         timer.Tick += (_, _) => Tick();
         timer.Start();
     }
@@ -150,7 +150,8 @@ internal sealed class TrayApp : ApplicationContext
 
     private void Tick()
     {
-        if (reopen.WaitOne(0)) Open();
+        if (!laptop.Unlocked || laptop.Open == false) site.Revoke();
+        if (reopen.WaitOne(0) && laptop.Unlocked) Open();
         var now = DateTimeOffset.Now;
         var state = journal.State(now);
         if (paused || state.Saved || state.Ring != 0)

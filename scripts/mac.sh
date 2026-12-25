@@ -10,7 +10,7 @@ mkdir -p build/modules
 sdk="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
 compiler="${SWIFT_EXEC:-swiftc}"
 common=(-swift-version 5 -sdk "$sdk" -module-cache-path build/modules)
-sources=(mac/Archive.swift mac/Prompt.swift mac/Server.swift)
+sources=(mac/Sessions.swift mac/Vault.swift mac/Archive.swift mac/Prompt.swift mac/Server.swift)
 
 if [[ "$1" == test ]]; then
   "$compiler" "${common[@]}" "${sources[@]}" mac/tests/main.swift -o build/PeekTests

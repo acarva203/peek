@@ -10,10 +10,11 @@ namespace Peek;
 
 internal sealed class LocalSite(Journal archive, string www) : IAsyncDisposable
 {
-    private readonly string key = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    private readonly Sessions sessions = new();
+    public void Revoke() { sessions.Revoke(); archive.ClearTickets(); }
     private WebApplication? server;
     private string origin = "";
-    public string LaunchUrl => origin + "/#open=" + key;
+    public string LaunchUrl => origin + "/#open=" + sessions.Launch();
 
     // Map only bundled public resources. Never resolve a URL against the archive.
     private readonly Dictionary<string, (string Path, string Type)> files =
@@ -83,10 +84,17 @@ internal sealed class LocalSite(Journal archive, string www) : IAsyncDisposable
             string path = request.Path.Value ?? "";
             bool get = HttpMethods.IsGet(request.Method);
             if (!get && !HttpMethods.IsPost(request.Method)) throw new RequestError(405, "Unsupported method.");
+            string key = request.Headers["X-Peek"].ToString();
+            if (path == "/api/session" && !get && sessions.Exchange(key) is { } token)
+            {
+                await Reply(200, new { session = token });
+                return;
+            }
+            if ((path.StartsWith("/api/", StringComparison.Ordinal) || path.StartsWith("/photo/", StringComparison.Ordinal))
+                && !sessions.Valid(key, request.Headers["X-Peek-Active"].ToString() == "1"))
+                throw new RequestError(401, "Reopen Peek from the system tray to reconnect.");
             if (path is "/api/prompt" or "/api/peeks")
             {
-                if (request.Headers["X-Peek"].ToString() != key)
-                    throw new RequestError(401, "Reopen Peek from the system tray to reconnect.");
                 if (path == "/api/prompt")
                 {
                     await Reply(200, archive.State(DateTimeOffset.Now, start: !get));
@@ -114,6 +122,7 @@ internal sealed class LocalSite(Journal archive, string www) : IAsyncDisposable
             throw new RequestError(404, "Not found.");
         }
         catch (RequestError e) { await Reply(e.Status, new { error = e.Message }); }
+        catch (CryptographicException) { await Reply(500, new { error = "Couldn’t unlock a memory. Check your Windows account and archive files." }); }
         catch (JsonException) { await Reply(400, new { error = "Couldn’t read this request." }); }
         catch (BadHttpRequestException e) { await Reply(e.StatusCode, new { error = "Check the size of your photos." }); }
         catch (Exception e) when (!response.HasStarted && (e is IOException || e is UnauthorizedAccessException))
@@ -124,6 +133,7 @@ internal sealed class LocalSite(Journal archive, string www) : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        Revoke();
         if (server == null) return;
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         try { await server.StopAsync(stop.Token).ConfigureAwait(false); }

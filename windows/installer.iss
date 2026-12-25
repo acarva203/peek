@@ -1,8 +1,8 @@
 [Setup]
 AppId=acarva203.Peek.Desktop
 AppName=Peek
-AppVersion=1.0.0-beta.1
-VersionInfoVersion=1.0.0.1
+AppVersion=1.0.0-beta.2
+VersionInfoVersion=1.0.0.2
 AppPublisher=acarva203
 AppPublisherURL=https://github.com/acarva203/peek
 AppSupportURL=https://github.com/acarva203/peek/issues

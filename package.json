@@ -1,6 +1,6 @@
 {
   "name": "peek-desktop",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": true,
   "license": "MIT",
   "engines": {
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "build:web": "npm run typecheck && node scripts/web.mjs",
     "build:web:windows": "npm run typecheck && node scripts/web.mjs --windows",
+    "test:privacy": "node scripts/privacy.mjs",
     "test": "npm run build:web && bash scripts/mac.sh test",
     "build": "npm run build:web && bash scripts/mac.sh package"
   },
@@ -22,6 +23,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "esbuild": "0.28.0",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   }
 }

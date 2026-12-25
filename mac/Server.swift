@@ -9,10 +9,10 @@ final class LocalSite {
     let archive: Archive
     let contents: URL
     let queue = DispatchQueue(label:"local.peek.web")
-    let key=UUID().uuidString+UUID().uuidString
+    let sessions = Sessions()
     private var listener:NWListener?
     private(set) var origin=""
-    var launchURL:URL { URL(string:origin+"/#open="+key)! }
+    var launchURL:URL { URL(string:origin+"/#open="+sessions.launch())! }
     init(archive:Archive,contents:URL){self.archive=archive;self.contents=contents}
     func start(port:UInt16=47631,done:@escaping (Bool)->Void) throws {
         let params=NWParameters.tcp
@@ -42,15 +42,27 @@ final class LocalSite {
         }
         service.start(queue:queue)
     }
-    func stop(){listener?.cancel()}
+    func revoke() { sessions.revoke(); queue.async { [weak self] in self?.archive.lock() } }
+    func stop(){revoke(); listener?.cancel()}
     func reply(_ method:String,_ path:String,_ headers:[String:String],_ body:Data)->WebResponse{
         guard "http://"+(headers["host"] ?? "")==origin,
             headers["origin"]==nil || headers["origin"]==origin,
             !["cross-site","same-site"].contains(headers["sec-fetch-site"] ?? "") else {return .error("This request is not from Peek.",403)}
         guard method=="GET" || method=="POST" else{return .error("Method unavailable.",405)}
+        let credential = headers["x-peek"] ?? ""
+        if path == "/api/session", method == "POST", let key = sessions.exchange(credential) {
+            return .json(["session":key])
+        }
+        if path.hasPrefix("/api/") || path.hasPrefix("/photo/") {
+            guard sessions.valid(credential, active: headers["x-peek-active"] == "1") else {
+                return .error("Open Peek from your Mac menu bar to reconnect.",401)
+            }
+        }
         if path.hasPrefix("/api/") {
-            guard headers["x-peek"]==key else{return .error("Open Peek from your Mac menu bar to reconnect.",401)}
-            do {return try archive.handle(method,path,body)}catch{return .error("Couldn’t access the local archive. Check your Mac’s free space and try again.",500)}
+            if method == "POST" && !(headers["content-type"] ?? "").lowercased().hasPrefix("application/json") {
+                return .error("Expected JSON.",400)
+            }
+            do {return try archive.handle(method,path,body)}catch is VaultError {return .error("Couldn’t unlock a memory. Check your Mac login Keychain and the archive files.",500)}catch{return .error("Couldn’t access the local archive. Check your Mac’s free space and try again.",500)}
         }
         guard method=="GET" else{return .error("Not found.",404)}
         if path.hasPrefix("/photo/"){return archive.getImage(path)}
@@ -90,6 +102,7 @@ private final class HTTPConnection {
                     for line in lines.dropFirst(){
                         guard let colon=line.firstIndex(of:":") else{send(.error("Invalid request."));return}
                         let k=String(line[..<colon]).lowercased()
+                        if headers[k] != nil { send(.error("Duplicate header.",400)); return }
                         headers[k]=String(line[line.index(after:colon)...]).trimmingCharacters(in:.whitespaces)
                     }
                     guard headers["transfer-encoding"]==nil,let n=Int(headers["content-length"] ?? "0"),n>=0,n<=limit else{send(.error("Invalid content size.",413));return}
