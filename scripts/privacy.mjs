@@ -74,7 +74,18 @@ try{
  await click('Save privately')
  await page.getByText('Peek saved!',{exact:true}).waitFor()
  await stopped()
- await page.reload()
+ for(let i=0;i<3;i++){
+   await page.reload()
+   await button('View your Peek').waitFor().catch(async err=>{
+     console.error('Reload state',await page.evaluate(()=>({
+       heading:document.querySelector('h1')?.textContent,
+       session:!!sessionStorage.getItem('peek.session'),hidden:document.hidden,
+       covered:document.documentElement.classList.contains('covered'),
+       error:document.querySelector('[role=alert]')?.textContent
+     })))
+     throw err
+   })
+ }
  await click('View your Peek')
  await page.waitForFunction(()=>[...document.querySelectorAll('dialog img')].every(i=>i.src.startsWith('blob:')&&i.naturalWidth>0))
  await page.locator('dialog [aria-label="Swap screen and selfie"]').click()

@@ -155,9 +155,8 @@ export default function Peek(){
     const updateTime=()=>setNow(Date.now())
     const onFocus=()=>{
       generation++
-      if(document.hidden)document.documentElement.classList.add('covered')
-      updateTime();void update()
-      if(!document.hidden)void refresh()
+      if(document.hidden){document.documentElement.classList.add('covered');return}
+      updateTime();void update();void refresh()
     }
     const onHash=()=>setPage(location.hash==='#memories'?'memories':'today')
     updateTime();void update()

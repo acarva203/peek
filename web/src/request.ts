@@ -1,8 +1,12 @@
 import {platform} from './platform'
 import type {Post} from './model'
-let closed=false, active=false
+let closed=false, active=false, leaving=false
+// A reload cancels in-flight requests. An outgoing document must never
+// clear the credential of the next one. Restored pages lock on pageshow.
+window.addEventListener('pagehide',()=>{leaving=true})
+window.addEventListener('pageshow',()=>{leaving=false})
 export function lock(){
-  if(closed)return
+  if(closed||leaving)return
   closed=true
   try{sessionStorage.removeItem('peek.session')}catch{}
   window.dispatchEvent(new Event('peek-lock'))
@@ -37,7 +41,9 @@ async function local(path:string,body?:string,signal?:AbortSignal){
     if(res.status===401||res.status===403||closed){lock();throw Error('Peek is locked.')}
     return res
   }catch(error){
-    if(signal?.aborted)throw error
+    // An image request can be cancelled independently during a render or
+    // navigation. Only a rejected credential or the heartbeat locks the tab.
+    if(signal||leaving)throw error
     lock()
     throw Error('Peek is offline. '+platform.offline)
   }
