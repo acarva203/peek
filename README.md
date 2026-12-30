@@ -21,9 +21,7 @@
 
 ## Why I built Peek
 
-GitHub keeps a history of my code. I wanted a history of the faces I made debugging it.
-
-Six months from now, I want to pick a random Tuesday and see the half-finished project, the playlist on repeat, or the grin that went with saving `final_final_v14`.
+Like a lot of engineers and students, I spend more time on my laptop than on my phone. I wanted to be able to keep track of what I was doing, but in a fun way. Inspired by BeReal and the end of year wrappeds I've been seeing, I created Peek, an app that helps you capture what you're doing on your laptop day to day. 
 
 ## Take your first Peek
 
