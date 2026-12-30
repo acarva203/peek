@@ -13,6 +13,7 @@ DerivedData/
 .build/
 
 # Local-only material
+*Interview-Notes*.pdf
 .env*
 *.p8
 *.p12
