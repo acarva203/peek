@@ -56,7 +56,10 @@ final class PeekDelegate:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification:Notification) {
         NSApp.setActivationPolicy(.accessory)
         if let b=item.button {
-            b.image=NSImage(systemSymbolName:"laptopcomputer",accessibilityDescription:"Peek")
+            let icon=Bundle.main.url(forResource:"Peek",withExtension:"icns").flatMap { NSImage(contentsOf:$0) }
+            icon?.size=NSSize(width:16,height:16)
+            icon?.accessibilityDescription="Peek"
+            b.image=icon ?? NSImage(systemSymbolName:"laptopcomputer",accessibilityDescription:"Peek")
             b.imagePosition = .imageLeading
             b.toolTip = "Peek"
         }
