@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/acarva203/peek/releases/download/v1.0.0-beta.3/Peek-macOS-universal.zip"><img src="docs/download-mac.svg" width="260" alt="Download Peek for Mac, beta 3 (macOS 13+, ZIP)"></a>
-  <a href="https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.2/Peek-Windows-x64-Setup.exe"><img src="docs/download-windows.svg" width="260" alt="Download Peek for Windows, beta 2 (Windows 11 x64, EXE)"></a>
+  <a href="https://github.com/acarva203/peek/releases/download/v1.0.0-beta.4/Peek-macOS-universal.zip"><img src="docs/download-mac.svg" width="260" alt="Download Peek for Mac, beta 4 (macOS 13+, ZIP)"></a>
+  <a href="https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.3/Peek-Windows-x64-Setup.exe"><img src="docs/download-windows.svg" width="260" alt="Download Peek for Windows, beta 3 (Windows 11 x64, EXE)"></a>
 </p>
 
 <p align="center">
@@ -32,9 +32,9 @@ Like a lot of engineers and students, I spend more time on my laptop than on my 
 
 ## Install on macOS
 
-**macOS 13 or later, Apple silicon or Intel** · [Beta 3 release notes](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.3)
+**macOS 13 or later, Apple silicon or Intel** · [Beta 4 release notes](https://github.com/acarva203/peek/releases/tag/v1.0.0-beta.4)
 
-1. Download the [Mac ZIP](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.3/Peek-macOS-universal.zip) and [SHA-256 checksum](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.3/Peek-macOS-universal.zip.sha256) into the same folder.
+1. Download the [Mac ZIP](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.4/Peek-macOS-universal.zip) and [SHA-256 checksum](https://github.com/acarva203/peek/releases/download/v1.0.0-beta.4/Peek-macOS-universal.zip.sha256) into the same folder.
 2. In Terminal, open that folder and verify the ZIP before extracting it.
 
    ```sh
@@ -47,9 +47,9 @@ This beta is ad hoc signed and has **no Apple Developer ID or notarization**. If
 
 ## Install on Windows
 
-**Windows 11 x64** · [Beta 2 release notes](https://github.com/acarva203/peek/releases/tag/windows-v1.0.0-beta.2)
+**Windows 11 x64** · [Beta 3 release notes](https://github.com/acarva203/peek/releases/tag/windows-v1.0.0-beta.3)
 
-1. Download the [Windows installer](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.2/Peek-Windows-x64-Setup.exe) and [SHA-256 checksum](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.2/Peek-Windows-x64-Setup.exe.sha256) into the same folder.
+1. Download the [Windows installer](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.3/Peek-Windows-x64-Setup.exe) and [SHA-256 checksum](https://github.com/acarva203/peek/releases/download/windows-v1.0.0-beta.3/Peek-Windows-x64-Setup.exe.sha256) into the same folder.
 2. In PowerShell, open that folder and run the following command. Compare the full hash with the one in the checksum file.
 
    ```powershell
