@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 20" shape-rendering="crispEdges"><g fill="#172132"><path d="M4 1h17v1h1v13h2v3h-2v1H3v-1H1v-3h2V2h1z"/></g><rect x="5" y="3" width="15" height="12" fill="#b5e4ff"/><rect x="9" y="7" width="2" height="4" fill="#172132"/><rect x="15" y="7" width="2" height="4" fill="#172132"/><rect x="11" y="12" width="4" height="1" fill="#172132"/><rect x="10" y="11" width="1" height="1" fill="#172132"/><rect x="15" y="11" width="1" height="1" fill="#172132"/><rect x="4" y="16" width="17" height="1" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 28" fill="#172132" shape-rendering="crispEdges">
+  <path d="M4 0h24v2h2v20h2v4h-2v2H2v-2H0v-4h2V2h2z"/>
+  <path fill="#b5e4ff" d="M4 2h24v20H4z"/>
+  <path d="M8 6h4v6H8zm12 0h4v6h-4z"/>
+  <path fill="#ff9288" d="M5.25 13.25h3.5V16h-3.5zm18 0h3.5V16h-3.5z"/>
+  <path d="M10 14h2v2h8v-2h2v4h-2v2h-8v-2h-2z"/>
+  <path fill="#fff" d="M4 24h24v2H4z"/>
+</svg>
